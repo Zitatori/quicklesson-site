@@ -63,6 +63,7 @@ const GUIDES = {
     { href: "/ja/english-speaking-practice/", label: "英語を話す機会がない人へ" },
     { href: "/ja/spanish-speaking-practice/", label: "趣味で始めるスペイン語" },
     { href: "/ja/french-speaking-practice/", label: "海外生活とフランス語" },
+    { href: "/zh/japanese-speaking-practice/", label: "日语口语练习（中文）" },
   ],
   en: [
     { href: "/en/japanese-speaking-practice/", label: "Japanese speaking practice" },
@@ -92,6 +93,21 @@ function guidesBlock(lang) {
  * Page manifest. Landing pages are generated from i18n.js; SEO pages carry
  * their own metadata and point at a hand-written body file.
  * ------------------------------------------------------------------------ */
+const ZH_ARTICLE = {
+    promo: "5分钟 · 无需提前预约 · 与真人老师练习",
+    homeLabel: "QuickLesson 首页",
+    navigationLabel: "主菜单",
+    languageLabel: "显示语言",
+    navWhy: "平台特点",
+    navHow: "使用方法",
+    navSafety: "安全使用",
+    navTeach: "成为老师",
+    start: "免费注册",
+    footerText: "从5分钟开始的在线外语会话。",
+    login: "登录",
+    openApp: "打开应用",
+    contact: "联系我们",
+};
 const PAGES = [
   ...LANGS.map((lang) => ({
     lang,
@@ -109,6 +125,23 @@ const PAGES = [
     navPrefix: "",
     home: "#top",
   })),
+
+  {
+    lang: "zh-CN",
+    out: "zh/japanese-speaking-practice/index.html",
+    body: "pages/seo/zh-japanese-speaking-practice.html",
+    strings: ZH_ARTICLE,
+    title: "学了日语却不敢开口？每天5分钟练习日语口语的方法",
+    metaDesc: "学过日语却没有机会开口？了解日语口语练习方法、日常会话表达，以及如何通过QuickLesson在线练习，每次5分钟。",
+    ogDesc: "面向中文学习者的日语口语练习指南：日常会话、旅游、留学与在线日语练习。",
+    ogType: "article",
+    ogLocale: "zh_CN",
+    canonical: `${BASE}/zh/japanese-speaking-practice/`,
+    hreflang: `  <link rel="alternate" hreflang="zh-CN" href="${BASE}/zh/japanese-speaking-practice/" />`,
+    langUrls: { ...LP_LANG_URLS, zh: "/zh/japanese-speaking-practice/" },
+    navPrefix: "/ja/",
+    home: "/ja/",
+  },
 
   {
     lang: "ja",
@@ -281,7 +314,16 @@ function build(page) {
     NAV_PREFIX: page.navPrefix,
     GUIDES_BLOCK: guidesBlock(page.lang),
   };
-  const html = fill(layout, {
+  const isZhArticle = page.lang === "zh-CN";
+  const pageLayout = isZhArticle ? layout.replace(
+    "const w = words[",
+    "words.zh = ['可选的网站分析','仅在您同意后，我们才使用Google Analytics改进网站。拒绝不会影响使用。','允许','拒绝','分析设置','隐私政策']; const w = words["
+  ) : layout;
+  const pageHeader = isZhArticle ? headerPartial.replace(
+    '<option value="ja">日本語</option>',
+    '<option value="zh">简体中文</option><option value="ja">日本語</option>'
+  ) : headerPartial;
+  const html = fill(pageLayout, {
     LANG: page.lang,
     TITLE: page.title,
     META_DESC: page.metaDesc,
@@ -291,7 +333,7 @@ function build(page) {
     CANONICAL_URL: page.canonical,
     HEAD_LINKS: `  <link rel="canonical" href="${page.canonical}" />\n${page.hreflang}`,
     LANG_URLS_JSON: JSON.stringify(page.langUrls),
-    HEADER: fill(headerPartial, chrome),
+    HEADER: fill(pageHeader, chrome),
     BODY: fill(read(page.body), {
       ...page.strings,
       APP_URL,
