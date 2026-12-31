@@ -15,13 +15,49 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css?v=20261111" />
 
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7W7G2KZV7L"></script>
+  <!-- Optional Google Analytics -->
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-7W7G2KZV7L');
+  document.addEventListener('DOMContentLoaded', function () {
+    'use strict';
+    if (!['quicklesson5min.com', 'www.quicklesson5min.com'].includes(location.hostname)) return;
+    const id = 'G-7W7G2KV7LV', key = 'ql_analytics_consent_v1';
+    const words = {ja:['任意のアクセス解析','サイト改善のため、同意した場合のみGoogle Analyticsを使用します。拒否しても利用できます。','許可する','拒否する','解析設定','プライバシーポリシー'],en:['Optional website analytics','We use Google Analytics only with your consent to improve this site. Declining will not limit access.','Allow','Decline','Analytics preferences','Privacy policy'],fr:['Statistiques facultatives','Nous utilisons Google Analytics uniquement avec votre accord pour améliorer le site. Le refus ne limite pas l’accès.','Accepter','Refuser','Préférences statistiques','Confidentialité'],es:['Analítica opcional','Usamos Google Analytics solo con tu consentimiento para mejorar el sitio. Rechazar no limita el acceso.','Aceptar','Rechazar','Preferencias de análisis','Privacidad']};
+    const w = words[document.documentElement.lang.split('-')[0]] || words.en;
+    let consent = null, started = false;
+    try { const saved = JSON.parse(localStorage.getItem(key)); if (saved && saved.expires > Date.now() && ['yes','no'].includes(saved.value)) consent = saved.value; } catch (_) {}
+    window['ga-disable-' + id] = true;
+    function start() {
+      if (started || consent !== 'yes') return;
+      started = true; window['ga-disable-' + id] = false;
+      window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
+      const denied = {analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
+      gtag('consent','default',denied); gtag('consent','update',{...denied,analytics_storage:'granted'}); gtag('js',new Date());
+      const page = new URL(location.origin + location.pathname), actual = new URL(location.href);
+      ['utm_source','utm_medium','utm_campaign'].forEach(function (name) { const value = actual.searchParams.get(name); if (value && /^[A-Za-z][A-Za-z0-9_-]{0,59}$/.test(value)) page.searchParams.set(name,value); });
+      let referrer = ''; try { if (document.referrer) referrer = new URL(document.referrer).origin + '/'; } catch (_) {}
+      gtag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false,cookie_expires:15552000,cookie_update:false,cookie_flags:'SameSite=Lax;Secure',page_location:page.href,page_referrer:referrer,send_page_view:true});
+      const tag = document.createElement('script'); tag.async = true; tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id); document.head.appendChild(tag);
+    }
+    function stop() {
+      window['ga-disable-' + id] = true;
+      document.cookie.split(';').forEach(function (entry) { const name = entry.split('=')[0].trim(); if (!/^_ga(?:_|$)/.test(name)) return; document.cookie = name + '=;Max-Age=0;path=/;Secure;SameSite=Lax'; document.cookie = name + '=;Max-Age=0;path=/;domain=quicklesson5min.com;Secure;SameSite=Lax'; });
+      if (started) location.reload();
+    }
+    const box = document.createElement('section'); box.setAttribute('aria-label',w[0]); box.style.cssText = 'position:fixed;bottom:16px;right:16px;left:auto;width:min(360px,calc(100vw - 32px));box-sizing:border-box;z-index:9999;padding:16px;background:#fff;color:#172033;border:1px solid #d8dce3;border-radius:12px;box-shadow:0 4px 24px #0002;font:14px/1.5 system-ui';
+    const title = document.createElement('strong'); title.textContent = w[0]; const desc = document.createElement('p'); desc.textContent = w[1]; desc.style.margin = '8px 0';
+    const privacy = document.createElement('a'); privacy.href = 'https://app.quicklesson5min.com/privacy/'; privacy.textContent = w[5]; privacy.style.cssText = 'color:#244c96;text-decoration:underline;display:block;margin:0 0 12px';
+    const buttons = document.createElement('div'); buttons.style.cssText = 'display:flex;gap:8px';
+    function button(text) { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.style.cssText = 'flex:1;padding:9px;border:1px solid #54667f;border-radius:6px;background:#fff;color:#172033;cursor:pointer;font:inherit'; return b; }
+    const yes = button(w[2]), no = button(w[3]), settings = button(w[4]);
+    settings.style.cssText += ';display:block;margin:12px auto;';
+    buttons.append(yes,no); box.append(title,desc,privacy,buttons); document.body.append(box); (document.querySelector('footer') || document.body).append(settings);
+    function show() { box.hidden = false; settings.hidden = true; settings.style.display = 'none'; }
+    function hide() { box.hidden = true; box.style.display = 'none'; settings.hidden = false; settings.style.display = 'block'; }
+    function choose(value) { consent = value; try { localStorage.setItem(key,JSON.stringify({value:value,expires:Date.now()+15552000000})); } catch (_) {} hide(); if (value === 'yes') start(); else stop(); }
+    yes.addEventListener('click',function(){choose('yes');}); no.addEventListener('click',function(){choose('no');}); settings.addEventListener('click',function(){box.style.display='block';show();});
+    window.addEventListener('storage',function(event){if(event.key===key && started){try{if(JSON.parse(event.newValue)?.value!=='yes')stop();}catch(_){stop();}}});
+    if (consent === null) show(); else { hide(); if (consent === 'yes') start(); }
+  });
   </script>
 
   <!-- Google Search Consoleは、取得したmetaタグを<head>内に追加 -->
@@ -155,6 +191,7 @@
       <a href="/ja/english-speaking-practice/">英語を話す機会がない人へ</a>
       <a href="/ja/spanish-speaking-practice/">趣味で始めるスペイン語</a>
       <a href="/ja/french-speaking-practice/">海外生活とフランス語</a>
+      <a href="/zh/japanese-speaking-practice/">日语口语练习（中文）</a>
     </div>
     <div class="container copyright">© <span id="year"></span> QuickLesson</div>
   </footer>
